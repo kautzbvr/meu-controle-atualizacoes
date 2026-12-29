@@ -11,9 +11,11 @@ self.addEventListener('fetch', (e) => {
   const req = e.request
   if (req.method !== 'GET') return
   const url = new URL(req.url)
+  if (url.pathname.includes('/apk/') || url.searchParams.has('v')) return // atualizações: sempre da rede
   if (url.origin !== self.location.origin) return // Supabase e outros: direto na rede
   e.respondWith(
-    fetch(req)
+    // a página em si sempre confere com o servidor, senão a versão nova demoraria a aparecer
+    (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
       .then((res) => {
         if (res.ok) {
           const copy = res.clone()
